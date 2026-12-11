@@ -1,0 +1,59 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Flutter stable
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Backup our app code
+        run: |
+          mkdir -p /tmp/backup
+          cp lib/main.dart /tmp/backup/main.dart
+          cp pubspec.yaml /tmp/backup/pubspec.yaml
+          cp ci_assets/AndroidManifest.xml /tmp/backup/AndroidManifest.xml
+          flutter --version
+
+      - name: Generate fresh Android scaffold
+        run: |
+          rm -rf android ios
+          flutter create . --platforms=android --project-name iphone_camera_app --org com.example
+
+      - name: Restore our app code and manifest
+        run: |
+          cp /tmp/backup/main.dart lib/main.dart
+          cp /tmp/backup/pubspec.yaml pubspec.yaml
+          cp /tmp/backup/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
+          cat android/app/src/main/AndroidManifest.xml
+          ls -la android/app/src/main/kotlin/com/example/iphone_camera_app/
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Build release APK
+        run: flutter build apk --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: iphone-camera-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
