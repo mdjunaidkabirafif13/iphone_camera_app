@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:camera/camera.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:gallery_saver/gallery_saver.dart';
+import 'package:gal/gal.dart';
 import 'package:image/image.dart' as img;
 
 late List<CameraDescription> cameras;
@@ -113,7 +113,7 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
     try {
       final file = await _controller!.takePicture();
       final enhanced = await _applyFilter(file.path);
-      await GallerySaver.saveImage(enhanced.path);
+      await Gal.putImage(enhanced.path);
       setState(() => _capturedPhotos.insert(0, enhanced.path));
       _showCaptureAnimation();
       _hapticFeedback();
@@ -206,8 +206,7 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
     if (_isRecording) {
       try {
         final file = await _controller!.stopVideoRecording();
-        // GallerySaver শুধু ছবি নয়, ভিডিওও সেভ করে
-        await GallerySaver.saveVideo(file.path);
+        await Gal.putVideo(file.path);
         setState(() => _capturedPhotos.insert(0, file.path));
       } catch (e) {
         debugPrint('Video stop error: $e');
