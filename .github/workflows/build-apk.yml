@@ -5,6 +5,10 @@ on:
     branches: [main]
   workflow_dispatch:
 
+defaults:
+  run:
+    shell: bash
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -26,20 +30,22 @@ jobs:
 
       - name: Backup our app code
         run: |
+          set -euo pipefail
           mkdir -p /tmp/backup build-logs
           cp lib/main.dart /tmp/backup/main.dart
           cp pubspec.yaml /tmp/backup/pubspec.yaml
           cp ci_assets/AndroidManifest.xml /tmp/backup/AndroidManifest.xml
-          flutter --version | tee build-logs/versions.txt
-          java -version 2>&1 | tee -a build-logs/versions.txt
+          { flutter --version; java -version; } 2>&1 | tee build-logs/versions.txt
 
       - name: Generate fresh Android scaffold
         run: |
+          set -euo pipefail
           rm -rf android ios test
           flutter create . --platforms=android --project-name iphone_camera_app --org com.example 2>&1 | tee build-logs/flutter-create.txt
 
       - name: Restore our app code and manifest
         run: |
+          set -euo pipefail
           cp /tmp/backup/main.dart lib/main.dart
           cp /tmp/backup/pubspec.yaml pubspec.yaml
           cp /tmp/backup/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
@@ -47,16 +53,26 @@ jobs:
           cat pubspec.yaml | tee -a build-logs/restore.txt
 
       - name: Get dependencies
-        run: flutter pub get 2>&1 | tee build-logs/pub-get.txt
+        run: |
+          set -euo pipefail
+          flutter pub get 2>&1 | tee build-logs/pub-get.txt
 
       - name: Analyze Dart code
-        run: flutter analyze 2>&1 | tee build-logs/analyze.txt
+        run: |
+          set +e
+          flutter analyze 2>&1 | tee build-logs/analyze.txt
+          echo "analyze exit: ${PIPESTATUS[0]}" | tee -a build-logs/analyze.txt
         continue-on-error: true
 
       - name: Build debug APK (installable)
-        run: flutter build apk --debug 2>&1 | tee build-logs/build-apk.txt
+        run: |
+          set -euo pipefail
+          flutter build apk --debug 2>&1 | tee build-logs/build-apk.txt
+          echo "--- APK outputs ---" | tee -a build-logs/build-apk.txt
+          find build/app/outputs -type f -name "*.apk" -exec ls -la {} \; 2>&1 | tee -a build-logs/build-apk.txt
 
       - name: Upload APK
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: iphone-camera-apk
