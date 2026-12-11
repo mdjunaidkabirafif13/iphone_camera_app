@@ -837,7 +837,7 @@ class _SettingsTile extends StatelessWidget {
       trailing: Switch(
         value: value,
         onChanged: onChanged,
-        activeColor: Colors.yellow,
+        activeThumbColor: Colors.yellow,
         activeTrackColor: Colors.yellow.withOpacity(0.3),
       ),
     );
