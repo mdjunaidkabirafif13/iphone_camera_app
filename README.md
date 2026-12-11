@@ -3,17 +3,18 @@
 iPhone er moto UI soho Flutter camera app. **Phone-e kichu install korte hobe na** —
 GitHub Actions cloud-e APK banay dibe, tumi sudhu download kore install korba.
 
-## 📱 Phone-e Install (Sobcheye shohoj — GitHub Actions)
+## 📱 Phone-e Install (GitHub Actions)
 
-1. GitHub repo-r **Actions** tab-e jao
-2. **Build APK** workflow-e click koro → latest run khulo
+1. GitHub repo-r **Actions** tab-e jao →
+   https://github.com/mdjunaidkabirafif13/iphone_camera_app/actions
+2. **Build APK** workflow-er latest run-e click koro
 3. Niche **Artifacts → iphone-camera-apk** download koro (zip file)
-4. Zip extract kore `app-release.apk` phone-e pathao (USB / WhatsApp / Google Drive jekono vabe)
+4. Zip extract kore `app-debug.apk` phone-e pathao (USB / WhatsApp / Google Drive)
 5. Phone-e APK te tap kore **Install** koro
    - Prothombar bolbe "Install from unknown sources" → **Allow** dao
-6. App khulle Camera + Microphone permission **Allow** koro
+6. App khulle Camera + Microphone + Photos permission **Allow** koro
 
-> APK ta debug key diye sign kora, tai phone-e sorsori install hobe. Play Store-e upload korte chaile release key lagbe.
+> Ekhon **debug APK** banano hoy (installable). Play Store-e upload korte chaile release key lagbe.
 
 ## ✨ Ja ache ekhon
 
@@ -40,7 +41,7 @@ Flutter install kore:
 flutter pub get
 flutter create . --platforms=android --project-name iphone_camera_app --org com.example
 # tarpor ci_assets/AndroidManifest.xml theke manifest copy koro
-flutter build apk --release
+flutter build apk --debug
 ```
 
 Phone USB diye connect kore `flutter run` o cholbe (USB debugging on kore).

@@ -138,14 +138,13 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
         image = img.grayscale(img.adjustColor(image, contrast: 1.5));
         break;
       case FilterType.warmth:
-        image = img.adjustColor(image, temperature: 0.25, tint: 0.1);
+        image = img.adjustColor(image, saturation: 1.15, contrast: 1.05);
         break;
       case FilterType.cool:
-        image = img.adjustColor(image, temperature: -0.2, tint: -0.1);
+        image = img.adjustColor(image, saturation: 0.9, brightness: 0.05);
         break;
       case FilterType.vintage:
-        image = img.adjustColor(image, saturation: 0.7, contrast: 1.1);
-        image = img.adjustColor(image, temperature: 0.3);
+        image = img.adjustColor(image, saturation: 0.7, contrast: 1.1, brightness: 0.05);
         break;
       default:
         break;

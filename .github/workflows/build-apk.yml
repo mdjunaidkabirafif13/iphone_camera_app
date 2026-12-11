@@ -31,10 +31,11 @@ jobs:
           cp pubspec.yaml /tmp/backup/pubspec.yaml
           cp ci_assets/AndroidManifest.xml /tmp/backup/AndroidManifest.xml
           flutter --version
+          java -version
 
       - name: Generate fresh Android scaffold
         run: |
-          rm -rf android ios
+          rm -rf android ios test
           flutter create . --platforms=android --project-name iphone_camera_app --org com.example
 
       - name: Restore our app code and manifest
@@ -46,14 +47,14 @@ jobs:
           ls -la android/app/src/main/kotlin/com/example/iphone_camera_app/
 
       - name: Get dependencies
-        run: flutter pub get
+        run: flutter pub get --verbose
 
-      - name: Build release APK
-        run: flutter build apk --release
+      - name: Build debug APK (installable)
+        run: flutter build apk --debug --verbose
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: iphone-camera-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
