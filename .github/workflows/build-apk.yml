@@ -26,31 +26,35 @@ jobs:
 
       - name: Backup our app code
         run: |
-          mkdir -p /tmp/backup
+          mkdir -p /tmp/backup build-logs
           cp lib/main.dart /tmp/backup/main.dart
           cp pubspec.yaml /tmp/backup/pubspec.yaml
           cp ci_assets/AndroidManifest.xml /tmp/backup/AndroidManifest.xml
-          flutter --version
-          java -version
+          flutter --version | tee build-logs/versions.txt
+          java -version 2>&1 | tee -a build-logs/versions.txt
 
       - name: Generate fresh Android scaffold
         run: |
           rm -rf android ios test
-          flutter create . --platforms=android --project-name iphone_camera_app --org com.example
+          flutter create . --platforms=android --project-name iphone_camera_app --org com.example 2>&1 | tee build-logs/flutter-create.txt
 
       - name: Restore our app code and manifest
         run: |
           cp /tmp/backup/main.dart lib/main.dart
           cp /tmp/backup/pubspec.yaml pubspec.yaml
           cp /tmp/backup/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
-          cat android/app/src/main/AndroidManifest.xml
-          ls -la android/app/src/main/kotlin/com/example/iphone_camera_app/
+          ls -la android/app/src/main/kotlin/com/example/iphone_camera_app/ | tee build-logs/restore.txt
+          cat pubspec.yaml | tee -a build-logs/restore.txt
 
       - name: Get dependencies
-        run: flutter pub get --verbose
+        run: flutter pub get 2>&1 | tee build-logs/pub-get.txt
+
+      - name: Analyze Dart code
+        run: flutter analyze 2>&1 | tee build-logs/analyze.txt
+        continue-on-error: true
 
       - name: Build debug APK (installable)
-        run: flutter build apk --debug --verbose
+        run: flutter build apk --debug 2>&1 | tee build-logs/build-apk.txt
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
@@ -58,3 +62,11 @@ jobs:
           name: iphone-camera-apk
           path: build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
+
+      - name: Upload build logs (always)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-logs
+          path: build-logs/
+          if-no-files-found: warn
