@@ -491,7 +491,7 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
       child: Align(
         alignment: Alignment.topCenter,
         child: Container(
-          margin: const EdgeInsets.only(top: _filter != FilterType.none ? 100 : 60),
+          margin: EdgeInsets.only(top: _filter != FilterType.none ? 100 : 60),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
           decoration: BoxDecoration(
             color: Colors.black.withOpacity(0.7),
